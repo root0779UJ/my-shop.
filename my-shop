@@ -1,0 +1,199 @@
+import zipfile
+import os
+
+# Folder and file paths
+folder_path = '/mnt/data/my-shop'
+os.makedirs(folder_path, exist_ok=True)
+file_path = os.path.join(folder_path, 'index.html')
+
+# HTML content from previous textdoc
+html_content = """<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Boutique Streetwear - Template</title>
+  <meta name="description" content="Template de boutique streetwear responsive - HTML/CSS/JS minimal">
+  <style>
+    :root{
+      --bg:#0f1724; --card:#0b1220; --muted:#94a3b8; --accent:#e6b450; --white:#ffffff;
+      --radius:14px; --gap:18px;
+      --max-width:1100px;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;margin:0;font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,'Helvetica Neue',Arial;color:var(--white);background:linear-gradient(180deg,#071226 0%, #081428 60%);-webkit-font-smoothing:antialiased}
+    .container{max-width:var(--max-width);margin:40px auto;padding:0 20px}
+    header{display:flex;align-items:center;justify-content:space-between;margin-bottom:28px}
+    .logo{display:flex;gap:12px;align-items:center}
+    .logo .mark{width:46px;height:46px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#d98c2f);display:flex;align-items:center;justify-content:center;font-weight:700;color:#0b1220}
+    nav{display:flex;gap:18px;align-items:center}
+    nav a{color:var(--muted);text-decoration:none;font-weight:600}
+    .btn{background:var(--accent);color:#081226;padding:10px 14px;border-radius:10px;text-decoration:none;font-weight:700}
+    .hero{display:grid;grid-template-columns:1fr 360px;gap:30px;align-items:center;margin-bottom:28px}
+    .hero .eyebrow{color:var(--accent);font-weight:700}
+    .hero h1{font-size:34px;margin:8px 0 12px}
+    .hero p{color:var(--muted);line-height:1.5}
+    .hero .cta{margin-top:16px}
+    .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:var(--gap)}
+    .card{background:linear-gradient(180deg, rgba(255,255,255,0.03), rgba(255,255,255,0.01));padding:14px;border-radius:12px}
+    .card img{width:100%;height:260px;object-fit:cover;border-radius:10px}
+    .meta{display:flex;justify-content:space-between;align-items:center;margin-top:10px}
+    .meta .title{font-weight:700}
+    .meta .price{font-weight:800;color:var(--accent)}
+    .card .add{margin-top:10px;display:flex;gap:8px}
+    .ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);padding:8px 12px;border-radius:10px;color:var(--muted);cursor:pointer}
+    .cart-btn{position:relative}
+    .badge{position:absolute;top:-8px;right:-8px;background:#ff5252;color:#081226;padding:4px 7px;border-radius:999px;font-weight:700}
+    aside.cart{position:fixed;right:20px;top:80px;background:var(--card);width:340px;padding:18px;border-radius:14px;box-shadow:0 10px 30px rgba(2,6,23,0.6);display:none}
+    aside.cart.open{display:block}
+    .cart h3{margin:0 0 12px}
+    .cart .line{display:flex;justify-content:space-between;margin:8px 0;color:var(--muted)}
+    .cart .total{font-weight:800;color:var(--accent);margin-top:12px}
+    .checkout{width:100%;padding:12px;border-radius:10px;border:none;margin-top:12px;font-weight:800;background:var(--accent);color:#081226;cursor:pointer}
+    footer{margin:40px 0 80px;color:var(--muted);font-size:14px;text-align:center}
+    @media (max-width:1000px){.grid{grid-template-columns:repeat(2,1fr)}.hero{grid-template-columns:1fr 280px}}
+    @media (max-width:700px){.container{margin:20px auto;padding:0 14px}.hero{grid-template-columns:1fr}.grid{grid-template-columns:1fr}.hero h1{font-size:26px}.hero p{font-size:14px}aside.cart{right:10px;width:92%}}
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="logo">
+        <div class="mark">YS</div>
+        <div>
+          <div style="font-weight:800">YAOUF</div>
+          <div style="font-size:13px;color:var(--muted);margin-top:4px">Streetwear Marocain</div>
+        </div>
+      </div>
+      <nav>
+        <a href="#collections">Collections</a>
+        <a href="#popular">Populaire</a>
+        <a href="#about">À propos</a>
+        <button class="btn" id="openShop">Boutique</button>
+        <button class="ghost cart-btn" id="cartToggle">Panier <span class="badge" id="cartCount">0</span></button>
+      </nav>
+    </header>
+    <section class="hero">
+      <div>
+        <div class="eyebrow">Nouveau</div>
+        <h1>Mode urbaine marocaine — audacieuse & moderne</h1>
+        <p>Collections limitées, coupes premium et designs inspirés par la rue marocaine. Trouve ta pièce signature et affirme ton style.</p>
+        <div class="cta"><a href="#collections" class="btn">Voir la collection</a></div>
+      </div>
+      <div style="background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(0,0,0,0.2));padding:14px;border-radius:12px">
+        <img src="https://images.unsplash.com/photo-1541099649105-f69ad21f3246?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=example" alt="hero" style="width:100%;height:320px;object-fit:cover;border-radius:8px">
+      </div>
+    </section>
+    <section id="collections">
+      <h2 style="margin-bottom:12px">Collections</h2>
+      <div class="grid" id="products">
+      </div>
+    </section>
+    <section id="popular" style="margin-top:28px">
+      <h2>Produits Populaires</h2>
+      <p style="color:var(--muted)">Les best-sellers du moment</p>
+      <div class="grid" id="popularGrid" style="margin-top:12px"></div>
+    </section>
+    <section id="about" style="margin-top:28px;padding:18px;background:rgba(255,255,255,0.02);border-radius:10px">
+      <h3>À propos de la marque</h3>
+      <p style="color:var(--muted)">Nous mixons l’énergie de la rue avec l’élégance marocaine. Chaque collection raconte une histoire — qualité, conscience et style.</p>
+    </section>
+    <footer>
+      © 2025 YAOUF • Streetwear Marocain • Tous droits réservés
+    </footer>
+  </div>
+  <aside class="cart" id="cart">
+    <h3>Panier</h3>
+    <div id="cartItems"></div>
+    <div class="total" id="cartTotal">Total: 0.00 MAD</div>
+    <button class="checkout">Passer à la caisse</button>
+  </aside>
+  <template id="cardTpl">
+    <div class="card">
+      <img src="" alt="">
+      <div class="meta">
+        <div class="title">Titre</div>
+        <div class="price">0 MAD</div>
+      </div>
+      <div class="add">
+        <button class="ghost viewBtn">Voir</button>
+        <button class="btn addBtn">Ajouter</button>
+      </div>
+    </div>
+  </template>
+  <script>
+    const products = [
+      {id:1,title:'T-shirt "Casablanca"',price:250,img:'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=1'},
+      {id:2,title:'Hoodie "Medina"',price:480,img:'https://images.unsplash.com/photo-1520975918561-1ffb6a68b0cc?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=2'},
+      {id:3,title:'Veste "Atlas"',price:760,img:'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=3'},
+      {id:4,title:'Pantalon "Rabat"',price:320,img:'https://images.unsplash.com/photo-1520975918561-1ffb6a68b0cc?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=4'},
+      {id:5,title:'Sweat "Safi"',price:410,img:'https://images.unsplash.com/photo-1520975918561-1ffb6a68b0cc?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=5'},
+      {id:6,title:'Casquette "Essaouira"',price:160,img:'https://images.unsplash.com/photo-1541099649105-f69ad21f3246?q=80&w=800&auto=format&fit=crop&ixlib=rb-4.0.3&s=6'}
+    ];
+    const productsEl = document.getElementById('products');
+    const popularGrid = document.getElementById('popularGrid');
+    const tpl = document.getElementById('cardTpl');
+    const cart = document.getElementById('cart');
+    const cartItemsEl = document.getElementById('cartItems');
+    const cartTotalEl = document.getElementById('cartTotal');
+    const cartCount = document.getElementById('cartCount');
+    let cartState = [];
+    function renderProducts(list,container){
+      container.innerHTML='';
+      list.forEach(p=>{
+        const node = tpl.content.cloneNode(true);
+        const img = node.querySelector('img');
+        img.src = p.img;
+        img.alt = p.title;
+        node.querySelector('.title').textContent = p.title;
+        node.querySelector('.price').textContent = p.price + ' MAD';
+        node.querySelector('.addBtn').addEventListener('click',()=> addToCart(p));
+        node.querySelector('.viewBtn').addEventListener('click',()=> viewProduct(p));
+        container.appendChild(node);
+      })
+    }
+    function viewProduct(p){
+      alert(p.title + " - " + p.price + " MAD\n(Placeholder pour vue produit détaillée)");
+    }
+    function addToCart(p){
+      const found = cartState.find(i=>i.id===p.id);
+      if(found) found.qty++;
+      else cartState.push({...p,qty:1});
+      updateCartUI();
+    }
+    function updateCartUI(){
+      cartItemsEl.innerHTML='';
+      let total = 0;
+      cartState.forEach(item=>{
+        total += item.price * item.qty;
+        const div = document.createElement('div');
+        div.className='line';
+        div.innerHTML = `<div>${item.title} x${item.qty}</div><div>${(item.price*item.qty).toFixed(2)} MAD</div>`;
+        cartItemsEl.appendChild(div);
+      });
+      cartTotalEl.textContent = 'Total: ' + total.toFixed(2) + ' MAD';
+      cartCount.textContent = cartState.reduce((s,i)=>s+i.qty,0);
+    }
+    renderProducts(products,productsEl);
+    renderProducts(products.slice(0,3),popularGrid);
+    document.getElementById('cartToggle').addEventListener('click',()=>{
+      cart.classList.toggle('open');
+    });
+    document.getElementById('openShop').addEventListener('click',()=>{
+      document.getElementById('collections').scrollIntoView({behavior:'smooth'});
+    });
+  </script>
+</body>
+</html>
+"""
+
+# Save the HTML file
+with open(file_path, 'w', encoding='utf-8') as f:
+    f.write(html_content)
+
+# Create ZIP file
+zip_path = '/mnt/data/my-shop.zip'
+with zipfile.ZipFile(zip_path, 'w') as zipf:
+    zipf.write(file_path, arcname='index.html')
+
+zip_path
